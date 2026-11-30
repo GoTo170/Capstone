@@ -3,6 +3,7 @@ import '../../../core/api_exception.dart';
 import '../models/cuidador_marketplace.dart';
 import '../services/marketplace_service.dart';
 import '../state/familiar_contexto.dart';
+import '../../../core/selector_hora.dart';
  
 class SolicitudServicioScreen extends StatefulWidget {
   final CuidadorMarketplace cuidador;
@@ -344,12 +345,8 @@ class _SolicitudServicioScreenState
     if (hora == null) {
       return 'Seleccionar';
     }
- 
-    String dosDigitos(int numero) =>
-        numero.toString().padLeft(2, '0');
- 
-    return '${dosDigitos(hora.hour)}:'
-        '${dosDigitos(hora.minute)}';
+
+    return hora.format(context);
   }
  
   String _formatearCLP(num valor) {
@@ -421,12 +418,8 @@ class _SolicitudServicioScreenState
   // =========================================================
  
   Future<void> _elegirHoraInicio() async {
-    final hora = await showTimePicker(
-      context: context,
-      initialTime:
-          _horaInicio ?? TimeOfDay.now(),
-    );
- 
+        final hora = await mostrarSelectorHora(context, inicial: _horaInicio);
+
     if (hora != null) {
       setState(() {
         _horaInicio = hora;
@@ -435,11 +428,7 @@ class _SolicitudServicioScreenState
   }
  
   Future<void> _elegirHoraTermino() async {
-    final hora = await showTimePicker(
-      context: context,
-      initialTime:
-          _horaTermino ?? TimeOfDay.now(),
-    );
+      final hora = await mostrarSelectorHora(context, inicial: _horaTermino);
  
     if (hora != null) {
       setState(() {

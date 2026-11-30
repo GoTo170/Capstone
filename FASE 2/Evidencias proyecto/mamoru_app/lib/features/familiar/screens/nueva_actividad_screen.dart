@@ -3,6 +3,7 @@ import '../../../core/api_exception.dart';
 import '../models/actividad.dart';
 import '../services/tareas_service.dart';
 import '../state/familiar_contexto.dart';
+import '../../../core/selector_hora.dart';
 
 class NuevaActividadScreen extends StatefulWidget {
   const NuevaActividadScreen({super.key});
@@ -102,7 +103,7 @@ class _NuevaActividadScreenState extends State<NuevaActividadScreen> {
   }
 
   Future<void> _elegirHora() async {
-    final nuevaHora = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+      final nuevaHora = await mostrarSelectorHora(context);
     if (nuevaHora != null) setState(() => _horaSeleccionada = nuevaHora);
   }
 
@@ -114,8 +115,7 @@ class _NuevaActividadScreenState extends State<NuevaActividadScreen> {
 
   String _formatearHora(TimeOfDay? hora) {
     if (hora == null) return 'Seleccionar hora';
-    String d(int n) => n.toString().padLeft(2, '0');
-    return '${d(hora.hour)}:${d(hora.minute)}';
+    return hora.format(context);
   }
 
   /// Fechas y horas en que se programa la actividad.
