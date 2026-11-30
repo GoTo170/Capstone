@@ -169,6 +169,7 @@ def _enviar_pendientes(pendientes):
                     texto,
                     {"tipo": tipo, **(datos or {})},
                 )
+                print(f"[push] usuario={usuario_id} tipo={tipo} resultado={resultado}")
                 if resultado == "token_invalido":
                     db.delete(d)
         db.commit()
