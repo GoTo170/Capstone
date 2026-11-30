@@ -263,8 +263,8 @@ class _InicioAdultoMayorScreenState extends State<InicioAdultoMayorScreen> {
   }
  
   String _formatearHora(DateTime f) {
-    String d(int n) => n.toString().padLeft(2, '0');
-    return '${d(f.hour)}:${d(f.minute)} hrs';
+    final hora = TimeOfDay.fromDateTime(f).format(context);
+    return MediaQuery.of(context).alwaysUse24HourFormat ? '$hora hrs' : hora;
   }
  
   @override
