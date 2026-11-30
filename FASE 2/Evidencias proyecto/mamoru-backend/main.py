@@ -1110,7 +1110,14 @@ def actualizar_estado_cuidador(
             tipo="perfil_rechazado",
             mensaje=f"Tu perfil de cuidador fue rechazado: {motivo}",
         ))
- 
+
+    if datos.estado_validacion == "aprobado" and estado_anterior != "aprobado":
+        db.add(models.Notificacion(
+            usuario_id=perfil.usuario_id,
+            tipo="perfil_aprobado",
+            mensaje="¡Tu perfil de cuidador fue aprobado! Ya puedes recibir solicitudes",
+        ))
+
     # Segundo rechazo (ya había reenviado su documento): la cuenta queda inactiva.
     rechazo_final = False
     if datos.estado_validacion == "rechazado" and estado_anterior != "rechazado":
@@ -1512,6 +1519,11 @@ def crear_tarea(
         fecha_programada=datos.fecha_programada,
     )
     db.add(nueva)
+    db.add(models.Notificacion(
+        usuario_id=datos.adulto_mayor_id,
+        tipo="tarea_asignada",
+        mensaje=f"Nueva actividad: {datos.titulo}",
+    ))
     db.commit()
     db.refresh(nueva)
     return nueva
@@ -1556,6 +1568,12 @@ def crear_tareas_lote(
         db.add(tarea)
         nuevas.append(tarea)
 
+    db.add(models.Notificacion(
+        usuario_id=datos.adulto_mayor_id,
+        tipo="tarea_asignada",
+        mensaje=f"Nueva actividad: {titulo}" if len(nuevas) == 1 else f"{len(nuevas)} nuevas actividades: {titulo}",
+    ))
+    
     db.commit()
     for tarea in nuevas:
         db.refresh(tarea)
@@ -1722,6 +1740,14 @@ def actualizar_estado_tarea(
         # Queda registrado quién la marcó, para que el seguimiento no diga siempre "el cuidador".
         tarea.completada_por_id = usuario_actual.id
         tarea.completada_por_rol = usuario_actual.rol
+
+        if datos.estado == "realizada" and usuario_actual.rol == "adulto_mayor":
+            for familiar_id in _familiares_del_adulto(db, tarea.adulto_mayor_id):
+                db.add(models.Notificacion(
+                    usuario_id=familiar_id,
+                    tipo="tarea_completada",
+                    mensaje=f"{usuario_actual.nombre} completó «{tarea.titulo}»",
+                ))
     db.commit()
     db.refresh(tarea)
     return tarea
